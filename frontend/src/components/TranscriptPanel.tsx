@@ -41,7 +41,9 @@ export function TranscriptPanel({ text, durationS, chunks, baseName }: Props) {
       <div className="row between">
         <h2>Transcript</h2>
         <div className="row gap">
-          <button onClick={copy} className="ghost">{copied ? 'Copied!' : 'Copy'}</button>
+          <button onClick={copy} className="ghost">
+            {copied ? 'Copied!' : 'Copy'}
+          </button>
           <button onClick={() => download('txt')} disabled={exporting !== null}>
             {exporting === 'txt' ? '…' : '.txt'}
           </button>
@@ -52,7 +54,8 @@ export function TranscriptPanel({ text, durationS, chunks, baseName }: Props) {
       </div>
       <textarea readOnly value={text} rows={18} />
       <div className="muted small">
-        {durationS.toFixed(1)}s audio · {chunks} chunk{chunks === 1 ? '' : 's'} · {text.length.toLocaleString()} chars
+        {durationS.toFixed(1)}s audio · {chunks} chunk{chunks === 1 ? '' : 's'} ·{' '}
+        {text.length.toLocaleString()} chars
       </div>
       {error && <p className="error small">{error}</p>}
     </section>

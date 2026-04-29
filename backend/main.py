@@ -1,4 +1,5 @@
 """FastAPI app: BYOK transcription via Cohere + simple export endpoints."""
+
 from __future__ import annotations
 
 import logging
@@ -18,7 +19,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger("cohere_transcribe")
 
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "200"))
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+ALLOWED_ORIGINS = os.environ.get(
+    "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+).split(",")
 
 app = FastAPI(title="Cohere Transcribe", version="0.1.0")
 
@@ -66,16 +69,16 @@ async def transcribe_endpoint(
     suffix = Path(file.filename).suffix or ".audio"
     max_bytes = MAX_UPLOAD_MB * 1024 * 1024
 
-    tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
-    tmp_path = Path(tmp.name)
+    tmp_fd, tmp_name = tempfile.mkstemp(suffix=suffix)
+    tmp_path = Path(tmp_name)
     try:
-        size = 0
-        while chunk := await file.read(1 << 20):
-            size += len(chunk)
-            if size > max_bytes:
-                raise HTTPException(413, f"File exceeds upload limit of {MAX_UPLOAD_MB} MB.")
-            tmp.write(chunk)
-        tmp.close()
+        with os.fdopen(tmp_fd, "wb") as tmp:
+            size = 0
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > max_bytes:
+                    raise HTTPException(413, f"File exceeds upload limit of {MAX_UPLOAD_MB} MB.")
+                tmp.write(chunk)
 
         try:
             result = transcribe(tmp_path, api_key=api_key, language=language)
@@ -89,10 +92,6 @@ async def transcribe_endpoint(
             "language": result.language,
         }
     finally:
-        try:
-            tmp.close()
-        except Exception:
-            pass
         tmp_path.unlink(missing_ok=True)
 
 

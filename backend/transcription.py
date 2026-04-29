@@ -2,14 +2,15 @@
 
 Stateless: every call takes its own API key. Nothing is cached between requests.
 """
+
 from __future__ import annotations
 
 import logging
 import math
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import cohere
 import librosa
@@ -64,7 +65,7 @@ ProgressCb = Callable[[int, int], None]
 def _load_audio(path: Path) -> np.ndarray:
     try:
         audio, _ = librosa.load(str(path), sr=TARGET_SR, mono=True)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise TranscriptionError(400, f"Could not decode audio: {e}") from e
     if len(audio) == 0:
         raise TranscriptionError(400, "Audio file is empty.")
@@ -88,7 +89,7 @@ def _call_api(client: cohere.ClientV2, file_path: Path, language: str) -> str:
         status = getattr(e, "status_code", 502) or 502
         message = _safe_message(e)
         raise TranscriptionError(status, f"Cohere API error: {message}") from e
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise TranscriptionError(502, f"Network/SDK error calling Cohere: {e}") from e
 
     text = getattr(resp, "text", None)
@@ -96,7 +97,7 @@ def _call_api(client: cohere.ClientV2, file_path: Path, language: str) -> str:
         text = resp.get("text")
     if not text:
         raise TranscriptionError(502, "Empty response from Cohere transcription API.")
-    return text.strip()
+    return str(text).strip()
 
 
 def _safe_message(err: Exception) -> str:

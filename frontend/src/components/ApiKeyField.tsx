@@ -45,7 +45,8 @@ export function ApiKeyField({ value, onChange, remember, onRememberChange }: Pro
         <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noreferrer">
           dashboard.cohere.com
         </a>
-        . Sent to this app's backend on each request and forwarded to Cohere — never stored server-side.
+        . Sent to this app's backend on each request and forwarded to Cohere — never stored
+        server-side.
       </p>
     </section>
   )

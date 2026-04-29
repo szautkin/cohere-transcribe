@@ -92,11 +92,7 @@ export default function App() {
 
           <label>
             <span className="label">Language</span>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              disabled={busy}
-            >
+            <select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={busy}>
               {LANGUAGES.map(([label, code]) => (
                 <option key={code} value={code}>
                   {label}

@@ -1,4 +1,5 @@
 """Pure functions that turn transcript text into downloadable file bytes."""
+
 from __future__ import annotations
 
 import io
