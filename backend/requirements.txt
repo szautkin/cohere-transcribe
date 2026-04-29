@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.20
+cohere>=6.0
+librosa
+soundfile
+audioread
+numpy
+python-docx
+pydantic>=2
